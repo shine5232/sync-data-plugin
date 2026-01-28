@@ -10,6 +10,5 @@ function custom_function(arg0, arg1, arg2, arg3, arg4) {
     let argAndType = (arg) => `${arg}: ${typeof arg}`
     let argAndTypeList = [arg0, arg1, arg2, arg3, arg4].map(argAndType)
     let message = `这是一个加载项自定义函数(${argAndTypeList.join(', ')})`
-    console.log(message)
     return message
 }

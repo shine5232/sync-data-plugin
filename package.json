@@ -5,13 +5,14 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "vite",
+		"dev": "vite --port 3889",
 		"build": "vite build",
 		"preview": "vite preview",
 		"lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore",
 		"format": "prettier --write src/"
 	},
 	"dependencies": {
+		"ant-design-vue": "^4.2.6",
 		"axios": "^1.7.2",
 		"core-js": "^3.37.1",
 		"vue": "^3.4.29",
@@ -23,9 +24,9 @@
 		"@vue/eslint-config-prettier": "^9.0.0",
 		"eslint": "^8.57.0",
 		"eslint-plugin-vue": "^9.23.0",
+		"et-jsapi-declare": "latest",
 		"prettier": "^3.2.5",
 		"vite": "^5.3.1",
-		"et-jsapi-declare": "latest",
 		"wpsjs": "latest"
 	}
 }

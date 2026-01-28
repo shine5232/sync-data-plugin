@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<JsPlugin>
+  <ApiVersion>1.0.0</ApiVersion>
+  <Name>HelloEt-Dev</Name>
+  <Description>开发模式 - 使用Vite代理解决CORS</Description>
+  <Ribbon>
+    <Uri>http://127.0.0.1:3889/ribbon.xml</Uri>
+  </Ribbon>
+  <Functions>
+    <Uri>http://127.0.0.1:3889/functions.json</Uri>
+    <Namespace>HelloEt</Namespace>
+  </Functions>
+</JsPlugin>

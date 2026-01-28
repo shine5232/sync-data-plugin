@@ -5,7 +5,7 @@
 </template>
 
 <script>
-import("./js/functions.js")
+import("../js/functions.js")
 export default {
   name: 'HelloWps',
   data() {

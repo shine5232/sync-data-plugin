@@ -18,6 +18,11 @@ const router = createRouter({
       path: '/taskpane',
       name: '任务窗格',
       component: () => import('../components/TaskPane.vue')
+    },
+    {
+      path: '/login-prompt',
+      name: '登录提示',
+      component: () => import('../components/LoginPrompt.vue')
     }
   ]
 })

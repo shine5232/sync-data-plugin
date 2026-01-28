@@ -3,6 +3,9 @@
   <ApiVersion>1.0.0</ApiVersion>
   <Name>HelloEt</Name>
   <Dwscription>addon Description</Dwscription>
+  <Ribbon>
+    <Uri>/ribbon.xml</Uri>
+  </Ribbon>
   <Functions>
     <Uri>/functions.json</Uri>
     <Namespace>HelloEt</Namespace>

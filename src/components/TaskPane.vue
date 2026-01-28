@@ -31,7 +31,7 @@
 <script>
 import { onMounted } from 'vue'
 import axios from 'axios'
-import taskPane from './js/taskpane.js'
+import taskPane from '../js/taskpane.js'
 export default {
   name: 'TaskPane',
   data() {

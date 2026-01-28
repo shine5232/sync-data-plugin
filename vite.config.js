@@ -12,8 +12,12 @@ export default defineConfig({
       src: 'manifest.xml',
       dest: 'manifest.xml',
     }),
+    copyFile({
+      src: 'public/ribbon.xml',
+      dest: 'ribbon.xml',
+    }),
     functionsScanner({
-      inputJsPath: 'src/components/js/functions.js',
+      inputJsPath: 'src/js/functions.js',
       outputJsonPath: 'functions.json',
       namespace: 'HelloEt',
     }),
@@ -25,6 +29,17 @@ export default defineConfig({
     }
   },
   server: {
-    host: '0.0.0.0'
+    host: '0.0.0.0',
+    port: 3889,
+    proxy: {
+      '/api': {
+        changeOrigin: true,
+            // 重写路径,去掉 /api 前缀
+            rewrite: (path) => path.replace(new RegExp(`^/api`), ''),
+            // 代理目标地址
+            target: 'http://localhost:8000',
+            ws: true,
+      }
+    }
   }
 })

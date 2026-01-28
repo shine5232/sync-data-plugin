@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CORS测试工具</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f9f9f9;
+            border-left: 4px solid #2196F3;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        button.secondary {
+            background: #2196F3;
+        }
+        button.secondary:hover {
+            background: #0b7dda;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            font-size: 14px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        label {
+            font-weight: bold;
+            color: #555;
+            display: block;
+            margin-top: 15px;
+        }
+        .header-item {
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .header-name {
+            font-weight: bold;
+            color: #2196F3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 CORS配置测试工具</h1>
+
+        <div class="test-section">
+            <h2>1. 测试OPTIONS预检请求</h2>
+            <p>检查后端是否正确处理OPTIONS请求</p>
+
+            <label>API地址:</label>
+            <input type="text" id="optionsUrl" value="http://127.0.0.1:8000/api/admin/auth/index/logout">
+
+            <button onclick="testOptions()">测试OPTIONS请求</button>
+            <div id="optionsResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>2. 测试POST请求（带Token）</h2>
+            <p>检查实际的退出登录请求</p>
+
+            <label>API地址:</label>
+            <input type="text" id="postUrl" value="http://127.0.0.1:8000/api/admin/auth/index/logout">
+
+            <label>Token (可选):</label>
+            <input type="text" id="token" placeholder="Bearer token...">
+
+            <button onclick="testPost()">测试POST请求</button>
+            <div id="postResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>3. 检查响应头</h2>
+            <p>查看后端返回的所有响应头</p>
+
+            <label>API地址:</label>
+            <input type="text" id="headersUrl" value="http://127.0.0.1:8000/api/admin/auth/index/logout">
+
+            <button class="secondary" onclick="checkHeaders()">检查响应头</button>
+            <div id="headersResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>4. CORS配置建议</h2>
+            <div class="result info">
+后端需要返回以下响应头：
+
+<strong>必需的响应头：</strong>
+Access-Control-Allow-Origin: http://127.0.0.1:3889
+Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS
+Access-Control-Allow-Headers: Content-Type, Authorization
+Access-Control-Allow-Credentials: true
+
+<strong>OPTIONS请求处理：</strong>
+- 必须返回 200 状态码
+- 必须包含上述所有CORS响应头
+- 不需要返回响应体
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function testOptions() {
+            const url = document.getElementById('optionsUrl').value;
+            const resultDiv = document.getElementById('optionsResult');
+
+            resultDiv.innerHTML = '<div class="result info">正在测试OPTIONS请求...</div>';
+
+            try {
+                const response = await fetch(url, {
+                    method: 'OPTIONS',
+                    headers: {
+                        'Origin': 'http://127.0.0.1:3889',
+                        'Access-Control-Request-Method': 'POST',
+                        'Access-Control-Request-Headers': 'Content-Type, Authorization'
+                    }
+                });
+
+                let result = `<strong>OPTIONS请求结果：</strong>\n\n`;
+                result += `状态码: ${response.status} ${response.statusText}\n\n`;
+
+                result += `<strong>CORS相关响应头：</strong>\n`;
+                const corsHeaders = [
+                    'Access-Control-Allow-Origin',
+                    'Access-Control-Allow-Methods',
+                    'Access-Control-Allow-Headers',
+                    'Access-Control-Allow-Credentials',
+                    'Access-Control-Max-Age'
+                ];
+
+                let hasCorsHeaders = false;
+                corsHeaders.forEach(header => {
+                    const value = response.headers.get(header);
+                    if (value) {
+                        result += `✓ ${header}: ${value}\n`;
+                        hasCorsHeaders = true;
+                    } else {
+                        result += `✗ ${header}: (未设置)\n`;
+                    }
+                });
+
+                if (response.status === 200 && hasCorsHeaders) {
+                    resultDiv.innerHTML = `<div class="result success">${result}\n\n✅ OPTIONS请求配置正确！</div>`;
+                } else if (response.status === 200) {
+                    resultDiv.innerHTML = `<div class="result warning">${result}\n\n⚠️ OPTIONS请求返回200，但缺少CORS响应头！</div>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="result error">${result}\n\n❌ OPTIONS请求失败！后端需要返回200状态码。</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error"><strong>OPTIONS请求失败：</strong>\n\n${error.message}\n\n这通常意味着：\n1. 后端服务未启动\n2. 后端没有处理OPTIONS请求\n3. 网络连接问题</div>`;
+            }
+        }
+
+        async function testPost() {
+            const url = document.getElementById('postUrl').value;
+            const token = document.getElementById('token').value;
+            const resultDiv = document.getElementById('postResult');
+
+            resultDiv.innerHTML = '<div class="result info">正在测试POST请求...</div>';
+
+            try {
+                const headers = {
+                    'Content-Type': 'application/json'
+                };
+
+                if (token) {
+                    headers['Authorization'] = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
+                }
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: headers,
+                    credentials: 'include'
+                });
+
+                let result = `<strong>POST请求结果：</strong>\n\n`;
+                result += `状态码: ${response.status} ${response.statusText}\n\n`;
+
+                const corsOrigin = response.headers.get('Access-Control-Allow-Origin');
+                if (corsOrigin) {
+                    result += `✓ CORS配置: ${corsOrigin}\n\n`;
+                } else {
+                    result += `✗ 缺少 Access-Control-Allow-Origin 响应头\n\n`;
+                }
+
+                const contentType = response.headers.get('Content-Type');
+                result += `Content-Type: ${contentType || '(未设置)'}\n\n`;
+
+                try {
+                    const text = await response.text();
+                    if (text) {
+                        result += `<strong>响应内容：</strong>\n${text}`;
+                    } else {
+                        result += `<strong>响应内容：</strong>\n(空)`;
+                    }
+                } catch (e) {
+                    result += `<strong>响应内容：</strong>\n无法读取`;
+                }
+
+                if (response.ok && corsOrigin) {
+                    resultDiv.innerHTML = `<div class="result success">${result}\n\n✅ POST请求成功！CORS配置正确。</div>`;
+                } else if (response.ok) {
+                    resultDiv.innerHTML = `<div class="result warning">${result}\n\n⚠️ POST请求成功，但缺少CORS响应头！</div>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="result error">${result}\n\n❌ POST请求失败！</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error"><strong>POST请求失败：</strong>\n\n${error.message}\n\n这通常意味着CORS配置不正确。</div>`;
+            }
+        }
+
+        async function checkHeaders() {
+            const url = document.getElementById('headersUrl').value;
+            const resultDiv = document.getElementById('headersResult');
+
+            resultDiv.innerHTML = '<div class="result info">正在检查响应头...</div>';
+
+            try {
+                const response = await fetch(url, {
+                    method: 'OPTIONS',
+                    headers: {
+                        'Origin': 'http://127.0.0.1:3889'
+                    }
+                });
+
+                let result = `<strong>所有响应头：</strong>\n\n`;
+
+                const headers = {};
+                response.headers.forEach((value, name) => {
+                    headers[name] = value;
+                });
+
+                if (Object.keys(headers).length === 0) {
+                    result += '(没有响应头)\n\n';
+                    result += '这可能意味着请求被CORS策略阻止了。';
+                } else {
+                    Object.entries(headers).forEach(([name, value]) => {
+                        result += `<div class="header-item"><span class="header-name">${name}:</span> ${value}</div>`;
+                    });
+                }
+
+                resultDiv.innerHTML = `<div class="result info">${result}</div>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error"><strong>检查失败：</strong>\n\n${error.message}</div>`;
+            }
+        }
+
+        // 页面加载时自动运行第一个测试
+        window.addEventListener('load', () => {
+            console.log('CORS测试工具已加载');
+            console.log('请点击按钮开始测试');
+        });
+    </script>
+</body>
+</html>
